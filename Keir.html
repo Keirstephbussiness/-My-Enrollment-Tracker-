@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY Enrollment Tracker BSIT </title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="exam.png">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Keir Enrollment Tracker</h1>
+        <p>My Personal Curriculum Tracker • BSIT</p>
+        <div class="semester-badge">2nd Semester 2025-2026</div>
+        <div class="nav-buttons">
+            <button class="nav-btn primary" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="nav-btn accent" onclick="showSection('enrolled')">Currently Enrolled</button>
+            <button class="nav-btn primary" onclick="showSection('curriculum')">Curriculum</button>
+            <button class="nav-btn success" onclick="finishSemester()">Finish Semester</button>
+        </div>
+    </div>
+
+    <div id="dashboard" class="section active">
+        <div class="dashboard">
+            <div class="card"><h3>Units This Semester</h3><div class="stat" id="units-this-sem">0</div></div>
+            <div class="card"><h3>Completed Units</h3><div class="stat" id="completed-units">0</div></div>
+            <div class="card"><h3>Units Remaining</h3><div class="stat" id="remaining-units">0</div></div>
+            <div class="card"><h3>Failed Units</h3><div class="stat" id="failed-units">0</div></div>
+        </div>
+        <div class="card">
+            <h3>Progress Overview</h3>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill">0%</div></div>
+            <p style="text-align:center; margin-top:15px; color:#aaa;" id="progress-text">Loading...</p>
+        </div>
+    </div>
+
+    <div id="enrolled" class="section">
+        <div class="card">
+            <h3>Currently Enrolled - 2nd Semester 2025-2026</h3>
+            <div class="table-container">
+                <table class="subjects-table">
+                    <thead><tr>
+                        <th>Code</th><th>Description</th><th>Type</th><th>Schedule</th><th>Room</th><th>Instructor</th><th>Units</th><th>Actions</th>
+                    </tr></thead>
+                    <tbody id="enrolled-subjects"></tbody>
+                </table>
+            </div>
+            <div class="total-units-box"><h3>Total Units This Semester</h3><div class="stat" id="total-enrolled-units">0</div></div>
+        </div>
+    </div>
+
+    <div id="curriculum" class="section">
+        <div class="card">
+            <h3>Complete Curriculum</h3>
+            <div class="filter-bar">
+                <label for="global-filter"><strong>Filter by Status: </strong></label>
+                <select id="global-filter" class="filter-select" onchange="applyGlobalFilter()">
+                    <option value="all">Show All Subjects</option>
+                    <option value="Failed">Failed Only</option>
+                    <option value="Enrolled">Enrolled Only</option>
+                    <option value="Passed">Passed Only</option>
+                    <option value="Not Taken">Not Taken Only</option>
+                </select>
+            </div>
+            <div id="curriculum-by-year"></div>
+        </div>
+    </div>
+</div>
+
+<script src="enroll.js"></script>
+</body>
+</html>
