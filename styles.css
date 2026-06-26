@@ -437,9 +437,14 @@ body {
 .btn i { font-size: 0.88em; }
 .btn:active { transform: translateY(1px); }
 
-.btn-success:hover { background: var(--green-soft);  color: var(--green);  border-color: rgba(52,211,153,0.35); }
-.btn-danger:hover  { background: var(--red-soft);    color: var(--red);    border-color: rgba(248,113,113,0.35); }
-.btn-info:hover    { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
+/* Coloured by default so actions read at a glance, filling in on hover */
+.btn-success { background: var(--green-soft);  color: var(--green);  border-color: rgba(52,211,153,0.28); }
+.btn-danger  { background: var(--red-soft);    color: var(--red);    border-color: rgba(248,113,113,0.28); }
+.btn-info    { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
+
+.btn-success:hover { background: var(--green);  color: #061a12; border-color: var(--green); }
+.btn-danger:hover  { background: var(--red);    color: #1c0608; border-color: var(--red); }
+.btn-info:hover    { background: var(--accent); color: #0c0d11; border-color: var(--accent); }
 
 /* ── Total Units Box ── */
 .total-units-box {
@@ -782,6 +787,11 @@ body {
   .stat { font-size: 2.3rem; }
 
   .total-units-box .stat { font-size: 2.3rem !important; }
+
+  /* Roomier table rows + actions aligned right on wide screens */
+  .subjects-table th, .subjects-table td { padding: 14px 18px; }
+  .subjects-table th:last-child,
+  .subjects-table td.cell-actions { text-align: right; white-space: nowrap; }
 }
 
 /* ═══════════════════════════════════════════════════════════
