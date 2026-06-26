@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keir · Enrollment Tracker</title>
+  <meta name="theme-color" content="#0c0d11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Keir Tracker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="exam.png">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- sql.js for persistent SQLite in browser via IndexedDB -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="enhancements.css?v=3">
+  <link rel="icon" type="image/png" href="exam.png">
+</head>
+<body>
+<div class="container">
+
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <div class="header">
+    <h1>Keir Enrollment <span>Tracker</span></h1>
+    <p>Personal Curriculum Tracker &nbsp;·&nbsp; BSIT</p>
+    <div class="semester-badge" id="semester-badge">Loading...</div>
+    <div class="nav-buttons">
+      <button class="nav-btn active" data-section="dashboard" onclick="showSection('dashboard')">
+        <i class="fa-solid fa-chart-line"></i>Dashboard
+      </button>
+      <button class="nav-btn" data-section="enrolled" onclick="showSection('enrolled')">
+        <i class="fa-solid fa-list-check"></i>Enrolled
+      </button>
+      <button class="nav-btn" data-section="curriculum" onclick="showSection('curriculum')">
+        <i class="fa-solid fa-book-open-reader"></i>Curriculum
+      </button>
+      <button class="nav-btn" data-section="manage" onclick="showSection('manage')">
+        <i class="fa-solid fa-sliders"></i>Manage
+      </button>
+      <button class="nav-btn nav-btn-action" onclick="finishSemester()">
+        <i class="fa-solid fa-flag-checkered"></i>Finish Semester
+      </button>
+    </div>
+  </div>
+
+  
+  <!-- ── Dashboard ──────────────────────────────────────── -->
+  <div id="dashboard" class="section active">
+    <div class="dashboard">
+      <div class="card">
+        <div class="card-icon icon-sky"><i class="fa-solid fa-layer-group"></i></div>
+        <h3>Units This Sem</h3>
+        <div class="stat" id="units-this-sem">—</div>
+        <div class="stat-sub" id="units-this-sem-sub">—</div>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-lime"><i class="fa-solid fa-circle-check"></i></div>
+        <h3>Completed</h3>
+        <div class="stat" id="completed-units">—</div>
+        <div class="stat-sub" id="completed-units-sub">—</div>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-amber"><i class="fa-solid fa-hourglass-half"></i></div>
+        <h3>Remaining</h3>
+        <div class="stat" id="remaining-units">—</div>
+        <div class="stat-sub" id="remaining-units-sub">—</div>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-rose"><i class="fa-solid fa-circle-xmark"></i></div>
+        <h3>Failed Units</h3>
+        <div class="stat" id="failed-units">—</div>
+        <div class="stat-sub" id="failed-units-sub">—</div>
+      </div>
+    </div>
+    <div class="card progress-card">
+      <div class="progress-head">
+        <div>
+          <h3><i class="fa-solid fa-bars-progress" style="opacity:.6;"></i> Overall Progress</h3>
+          <p id="progress-text">Loading...</p>
+        </div>
+        <div class="progress-pct" id="progress-pct">0%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill">0%</div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini-stat"><span class="ms-val" id="ms-passed">0</span><span class="ms-label">Passed</span></div>
+        <div class="mini-stat"><span class="ms-val" id="ms-enrolled">0</span><span class="ms-label">Enrolled</span></div>
+        <div class="mini-stat"><span class="ms-val" id="ms-failed">0</span><span class="ms-label">Failed</span></div>
+        <div class="mini-stat"><span class="ms-val" id="ms-nottaken">0</span><span class="ms-label">Not Taken</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Enrolled ───────────────────────────────────────── -->
+  <div id="enrolled" class="section">
+    <div class="card">
+      <h3>
+        <i class="fa-solid fa-calendar-days" style="opacity:.6;"></i>
+        Currently Enrolled &nbsp;—&nbsp; <span id="enrolled-sem-label">Loading...</span>
+      </h3>
+      <div class="table-container">
+        <table class="subjects-table">
+          <thead>
+            <tr>
+              <th><i class="fa-solid fa-hashtag" style="margin-right:4px;"></i>Code</th>
+              <th><i class="fa-solid fa-file-lines" style="margin-right:4px;"></i>Description</th>
+              <th><i class="fa-solid fa-tag" style="margin-right:4px;"></i>Type</th>
+              <th><i class="fa-regular fa-clock" style="margin-right:4px;"></i>Schedule</th>
+              <th><i class="fa-solid fa-door-open" style="margin-right:4px;"></i>Room</th>
+              <th><i class="fa-solid fa-user-tie" style="margin-right:4px;"></i>Instructor</th>
+              <th><i class="fa-solid fa-star-half-stroke" style="margin-right:4px;"></i>Units</th>
+              <th><i class="fa-solid fa-sliders" style="margin-right:4px;"></i>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="enrolled-subjects"></tbody>
+        </table>
+      </div>
+      <div class="total-units-box">
+        <h3><i class="fa-solid fa-sigma" style="opacity:.7;"></i> Total Units This Semester</h3>
+        <div class="stat" id="total-enrolled-units">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Curriculum ─────────────────────────────────────── -->
+  <div id="curriculum" class="section">
+    <div class="card">
+      <h3><i class="fa-solid fa-graduation-cap" style="opacity:.6;"></i> Complete Curriculum</h3>
+      <div class="filter-bar">
+        <label for="global-filter"><i class="fa-solid fa-filter"></i> Filter by Status</label>
+        <select id="global-filter" class="filter-select" onchange="applyGlobalFilter()">
+          <option value="all">All Subjects</option>
+          <option value="Failed">Failed Only</option>
+          <option value="Enrolled">Enrolled Only</option>
+          <option value="Passed">Passed Only</option>
+          <option value="Not Taken">Not Taken</option>
+        </select>
+      </div>
+      <div id="year-jump" class="year-jump"></div>
+      <div id="curriculum-by-year"></div>
+    </div>
+  </div>
+
+  <!-- ── Manage ─────────────────────────────────────────── -->
+  <div id="manage" class="section">
+
+    <!-- Settings -->
+    <div class="card manage-card">
+      <div class="manage-head">
+        <div class="manage-head-icon icon-sky"><i class="fa-solid fa-gear"></i></div>
+        <div>
+          <h2 class="manage-title">Settings</h2>
+          <p class="manage-sub">Academic configuration for this account</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="set-total">Total Units Required</label>
+          <input id="set-total" class="field-input" type="number" min="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="set-sem">Current Semester</label>
+          <select id="set-sem" class="field-input">
+            <option value="1">1st Semester</option>
+            <option value="2">2nd Semester</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-year">Academic Year (start)</label>
+          <input id="set-year" class="field-input" type="number" min="2000" max="2100" inputmode="numeric">
+        </div>
+      </div>
+      <div class="manage-actions">
+        <button class="btn-lg btn-lg-primary" onclick="saveSettings()">
+          <i class="fa-solid fa-floppy-disk"></i> Save Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Subjects -->
+    <div class="card manage-card">
+      <div class="manage-head">
+        <div class="manage-head-icon icon-lime"><i class="fa-solid fa-list-ul"></i></div>
+        <div>
+          <h2 class="manage-title">Subjects</h2>
+          <p class="manage-sub">Add electives, or edit / delete from the Curriculum tab</p>
+        </div>
+      </div>
+      <div class="manage-actions">
+        <button class="btn-lg btn-lg-primary" onclick="addSubject()">
+          <i class="fa-solid fa-plus"></i> Add Subject
+        </button>
+      </div>
+    </div>
+
+    <!-- Backup & Tools -->
+    <div class="card manage-card">
+      <div class="manage-head">
+        <div class="manage-head-icon icon-amber"><i class="fa-solid fa-database"></i></div>
+        <div>
+          <h2 class="manage-title">Backup &amp; Tools</h2>
+          <p class="manage-sub">Data lives only in this browser — export it regularly</p>
+        </div>
+      </div>
+      <div class="tile-grid">
+        <button class="action-tile" onclick="exportBackup()">
+          <span class="tile-icon icon-sky"><i class="fa-solid fa-download"></i></span>
+          <span class="tile-text"><strong>Export Backup</strong><span>Download a .json copy</span></span>
+        </button>
+        <button class="action-tile" onclick="document.getElementById('import-file').click()">
+          <span class="tile-icon icon-lime"><i class="fa-solid fa-upload"></i></span>
+          <span class="tile-text"><strong>Import Backup</strong><span>Restore from a file</span></span>
+        </button>
+        <button class="action-tile" onclick="printEnrollmentSlip()">
+          <span class="tile-icon icon-violet"><i class="fa-solid fa-print"></i></span>
+          <span class="tile-text"><strong>Print Slip</strong><span>Enrollment certificate</span></span>
+        </button>
+        <button class="action-tile action-tile-danger" onclick="resetData()">
+          <span class="tile-icon icon-rose"><i class="fa-solid fa-rotate-left"></i></span>
+          <span class="tile-text"><strong>Reset to Default</strong><span>Restore original curriculum</span></span>
+        </button>
+      </div>
+      <input id="import-file" type="file" accept="application/json,.json" hidden onchange="importBackup(event)">
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<!-- ── Printable enrollment slip (hidden on screen) ── -->
+<div id="print-area"></div>
+
+<!-- ── Floating back-to-top ── (enhancement add-on) -->
+<button class="fab" id="fab-top" title="Back to top"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+  <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script src="enroll.js?v=3"></script>
+
+<!-- ── FAB scroll visibility ── (enhancement add-on) -->
+<script>
+  (function () {
+    const fab = document.getElementById('fab-top');
+    window.addEventListener('scroll', function () {
+      fab.classList.toggle('visible', window.scrollY > 220);
+    }, { passive: true });
+  })();
+</script>
+
+<!-- ── PWA service worker (only works when served over http/https, not file://) ── -->
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (e) {
+        console.warn('SW registration failed:', e);
+      });
+    });
+  }
+</script>
+</body>
+</html>
